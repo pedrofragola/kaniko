@@ -432,16 +432,6 @@ func ExtractFile(dest string, hdr *tar.Header, cleanedName string, tr io.Reader)
 
 	case tar.TypeSymlink:
 		logrus.Tracef("Symlink from %s to %s", hdr.Linkname, path)
-		// Resolve the symlink target relative to the entry's parent directory
-		// to get the effective path from the extraction root, then verify it
-		// stays within the destination.
-		effectivePath := filepath.Clean(filepath.Join(filepath.Dir(cleanedName), hdr.Linkname))
-		if filepath.IsAbs(hdr.Linkname) {
-			effectivePath = filepath.Clean(hdr.Linkname)
-		}
-		if effectivePath == ".." || strings.HasPrefix(effectivePath, "../") {
-			return fmt.Errorf("symlink target %q resolves outside destination", hdr.Linkname)
-		}
 		// The base directory for a symlink may not exist before it is created.
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
